@@ -1,65 +1,50 @@
 #!/bin/bash
-# Install script for OpenCV & TensorFlow for Linux
+# Install script for OpenCV & TensorFlow for Linux, including Raspberry Pi
 # Author: Michael D'Argenio
 # mjdargen@gmail.com
+#
+# Run from the top folder of this repository:
+#   bash installation_scripts/linux_install.sh
+#
+# Works on Debian/Ubuntu-based systems with Python 3.10 - 3.14, including
+# Raspberry Pi OS. On a Raspberry Pi, TensorFlow needs the 64-bit version of
+# Raspberry Pi OS (Pi 3, 4, 5, or Zero 2 W).
+set -e
 
-echo "This script will update your packages, and install new packages to run OpenCV and TensorFlow."
-echo "It can take up to an hour to run depending upon your system."
-echo "Upon completion, you may need to reboot your machine before running."
-echo "Python 3 should be installed before running script."
-sleep 5s
+echo "This script installs a few system packages, then creates a virtual environment"
+echo "called TMenv and installs OpenCV and TensorFlow into it."
+echo "It can take 5-20 minutes depending upon your system and internet connection."
+sleep 5
 
-# update packages and remove any unnecessary packages
+# TensorFlow doesn't support 32-bit Raspberry Pi OS
+if [ "$(uname -m)" = "armv7l" ] || [ "$(uname -m)" = "armv6l" ]; then
+    echo "TensorFlow needs the 64-bit version of Raspberry Pi OS."
+    echo "Reinstall with the 64-bit image using Raspberry Pi Imager, then run this again."
+    exit 1
+fi
+
+# make sure Python is a supported version
+if ! python3 -c "import sys; sys.exit(0 if (3, 10) <= sys.version_info[:2] <= (3, 14) else 1)"; then
+    echo "Python 3.10 - 3.14 is required. Your system's Python 3 is: $(python3 --version)"
+    exit 1
+fi
+
+# system packages: virtual environments, text-to-speech, and OpenCV's display
 sudo apt-get --assume-yes update
-sudo apt-get --assume-yes upgrade
-sudo apt-get --assume-yes autoremove
-sudo apt-get --assume-yes clean
+sudo apt-get --assume-yes install python3-venv python3-pip libespeak-ng1 libgl1
 
-# install dependency packages
-sudo apt-get --assume-yes install python3-pip
-sudo apt-get --assume-yes install build-essential cmake pkg-config
-sudo apt-get --assume-yes install libjpeg-dev libtiff5-dev libjasper-dev libpng-dev
-sudo apt-get --assume-yes install libavcodec-dev libavformat-dev libswscale-dev libv4l-dev
-sudo apt-get --assume-yes install libxvidcore-dev libx264-dev
-sudo apt-get --assume-yes install libfontconfig1-dev libcairo2-dev
-sudo apt-get --assume-yes install libgdk-pixbuf2.0-dev libpango1.0-dev
-sudo apt-get --assume-yes install libgtk2.0-dev libgtk-3-dev
-sudo apt-get --assume-yes install libatlas-base-dev gfortran
-sudo apt-get --assume-yes install libhdf5-dev libhdf5-serial-dev libhdf5-103
-sudo apt-get --assume-yes install libqtgui4 libqtwebkit4 libqt4-test python3-pyqt5
-sudo apt-get --assume-yes install libespeak-dev
-sudo apt-get --assume-yes install python3-dev
-sudo apt-get --assume-yes install curl wget
+# set up virtual environment
+python3 -m venv TMenv
 
-# install PIP
-curl https://bootstrap.pypa.io/get-pip.py -o get-pip.py
-sudo python3 get-pip.py
-sudo rm get-pip.py
-sudo rm -rf ~/.cache/pip
+# install packages in virtual environment
+TMenv/bin/python -m pip install --upgrade pip
+TMenv/bin/python -m pip install -r ./installation_scripts/requirements.txt
 
-# install pip packages
-sudo pip3 install setuptools virtualenv virtualenvwrapper
-
-# setup virtual environment
-virtualenv TMenv
-source TMenv/bin/activate
-
-# install PIP packages in virtual environment
-pip3 install -r ./installation_scripts/linux_requirements.txt
-deactivate
-
-# update packages and remove any unnecessary packages
-sudo apt-get --assume-yes update
-sudo apt-get --assume-yes upgrade
-sudo apt-get --assume-yes autoremove
-sudo apt-get --assume-yes clean
-
-# for linux install
-# if you get an error that states something similar to the following:
+# if the video window gives an error similar to the following:
 #   X Error: BadDrawable (invalid Pixmap or Window parameter) 9
-# you will need to run the following command
-sudo sh -c 'echo "QT_X11_NO_MITSHM=1" >> /etc/environment'
+# run this command, then log out and back in:
+#   sudo sh -c 'echo "QT_X11_NO_MITSHM=1" >> /etc/environment'
 
 echo "Done!"
 echo "To activate your virtual environment, use command 'source TMenv/bin/activate'."
-echo "To exit your virtual enviroment, use command 'deactivate'."
+echo "To exit your virtual environment, use command 'deactivate'."

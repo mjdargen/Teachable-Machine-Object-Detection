@@ -1,0 +1,5 @@
+# virtual environment made by the install scripts
+TMenv/
+# YOLO model files downloaded by yolo_obj_det.py
+yolo_model/
+__pycache__/

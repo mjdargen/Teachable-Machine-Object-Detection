@@ -1,0 +1,11 @@
+# Python packages for both programs, on every platform.
+# Works with Python 3.10 - 3.14 on Windows, Apple silicon Macs, Linux, and
+# 64-bit Raspberry Pi OS.
+tensorflow==2.22.0
+# Teachable Machine exports Keras 2 models, which the newer Keras 3 that comes
+# with TensorFlow can't load. tf-keras is Google's Keras 2 package for that.
+# Keep its version matched to tensorflow's.
+tf-keras==2.22.0
+opencv-contrib-python==4.14.0.94
+pyttsx3==2.99
+matplotlib

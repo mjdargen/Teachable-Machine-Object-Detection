@@ -1,5 +1,2 @@
-cvlib==0.2.6
-opencv-contrib-python==4.5.3.56
-tensorflow>=2.4.3
-pyttsx3==2.71
-matplotlib
+# Kept so older instructions still work. All platforms now share requirements.txt.
+-r requirements.txt

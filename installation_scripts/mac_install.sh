@@ -2,50 +2,37 @@
 # Install script for OpenCV & TensorFlow for Mac
 # Author: Michael D'Argenio
 # mjdargen@gmail.com
+#
+# Run from the top folder of this repository:
+#   bash installation_scripts/mac_install.sh
+#
+# Needs a Mac with Apple silicon (M1 or newer) running macOS 12 or newer, and
+# Python 3.10 - 3.14 from https://www.python.org/downloads/
+set -e
 
-echo "This script will update your packages, and install new packages to run OpenCV and TensorFlow."
-echo "It can take up to an hour to run depending upon your system."
-echo "Upon completion, you may need to reboot your machine before running."
-echo "Python 3 should be installed before running script."
-sleep 5s
+echo "This script creates a virtual environment called TMenv and installs OpenCV and TensorFlow into it."
+echo "It can take 5-10 minutes depending upon your internet connection."
+sleep 5
 
-# install homebrew package manager
-/usr/bin/ruby -e "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/master/install)"
+# TensorFlow no longer supports Macs with Intel processors
+if [ "$(uname -m)" != "arm64" ]; then
+    echo "TensorFlow needs a Mac with Apple silicon (M1 or newer)."
+    exit 1
+fi
 
-# update packages and remove any unnecessary packages
-brew update
-brew upgrade
-brew cleanup
+# make sure Python is a supported version
+if ! python3 -c "import sys; sys.exit(0 if (3, 10) <= sys.version_info[:2] <= (3, 14) else 1)"; then
+    echo "Python 3.10 - 3.14 is required. Install it from https://www.python.org/downloads/"
+    exit 1
+fi
 
-# install dependency packages
-brew install cmake pkg-config curl wget
-brew install jpeg libpng libtiff openexr
-brew install eigen tbb hdf5 pyqt qt
-brew install opencv --with-contrib
-brew install espeak
+# set up virtual environment
+python3 -m venv TMenv
 
-# PIP Python Package installations
-curl https://bootstrap.pypa.io/get-pip.py -o get-pip.py
-sudo python3 get-pip.py
-sudo rm get-pip.py
-sudo rm -rf ~/.cache/pip
-
-# install pip packages
-sudo pip3 install setuptools virtualenv virtualenvwrapper
-
-# setup virtual environment
-virtualenv TMenv
-source TMenv/bin/activate
-
-# install PIP packages in virtual environment
-pip3 install -r ./installation_scripts/mac_requirements.txt
-deactivate
-
-# update packages and remove any unnecessary packages
-brew update
-brew upgrade
-brew cleanup
+# install packages in virtual environment
+TMenv/bin/python -m pip install --upgrade pip
+TMenv/bin/python -m pip install -r ./installation_scripts/requirements.txt
 
 echo "Done!"
 echo "To activate your virtual environment, use command 'source TMenv/bin/activate'."
-echo "To exit your virtual enviroment, use command 'deactivate'."
+echo "To exit your virtual environment, use command 'deactivate'."
